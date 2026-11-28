@@ -27,6 +27,23 @@ html,body{margin:0;background:#e6e6e2;color:#000;font-family:"Helvetica Neue",He
 .test{position:absolute;inset:0;display:grid;place-items:center;font-size:120pt;font-weight:800;color:rgba(0,0,0,.08);pointer-events:none;transform:rotate(-18deg)}
 .wrap{position:relative}
 @media print{html,body{background:#fff}.bar{display:none}.tag{margin:0;border:0;padding:0;width:auto;height:7.6in}}
+
+/* BOL + shipping list (portrait) */
+.doc{width:8in;min-height:10.3in;margin:0 auto 24px;background:#fff;padding:.4in;border:1px solid #bbb;font-size:10.5pt;color:#000}
+.doc table{width:100%;border-collapse:collapse}
+.bx{border:1.5px solid #000}.bx td,.bx th{border:1.5px solid #000;padding:5px 7px;vertical-align:top;text-align:left}
+.lbl{font-size:8pt;font-weight:700;display:block;margin-bottom:2px}
+.val{font-size:11.5pt;font-weight:600;white-space:pre-line}
+.bolhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:16px}
+.bolhead h1{font-size:13pt;margin:0;font-weight:800}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:11pt}.kv b{font-size:9pt}
+.items td{height:3.7in}.items .num{text-align:right}
+.fine{font-size:7.3pt;line-height:1.3}
+.sig td{height:.42in}
+.plist th{font-size:9pt;background:none}.plist td{font-size:11pt}.plist .r{text-align:right;font-variant-numeric:tabular-nums}
+.plist thead{display:table-header-group}.plist tr{break-inside:avoid}
+.tot td{font-weight:800;border-top:3px solid #000}
+@media print{.doc{margin:0;border:0;padding:0;width:auto;min-height:0}}
 </style></head><body>
 <div class="bar"><span id="msg">Printing…</span><button id="again" type="button">Print again</button></div>
 <div class="wrap"><div class="tag" id="tag"></div></div>
@@ -38,6 +55,40 @@ const num=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:1});
 let d=null,test=false;
 try{if(location.hash.length>1)d=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){d=null}
 if(!d||typeof d!=='object'){test=true;d={k:'skid',n:7,id:'6481-S7',job:'6481',cust:'Sample customer',po:'6481',grade:'16pt SBS poly, matte back',size:'21 x 41',w:1100,q:2700,mach:'Sheeter 1',op:'Operator',src:['R-01','R-02'],at:Date.now()}}
+if(d.k==='bol'||d.k==='plist'){
+  const ps=document.createElement('style');ps.textContent='@page{size:letter portrait;margin:0.45in}';document.head.appendChild(ps);
+  document.title=(d.k==='bol'?'BOL ':'Shipping list ')+(d.bol||'');
+  const L=a=>(Array.isArray(a)?a:[]).map(esc).join('\n');
+  const tag=document.getElementById('tag');tag.className='doc';
+  if(d.k==='bol'){
+    tag.innerHTML=`<div class="bolhead"><div><h1>STRAIGHT BILL OF LADING — Original — Not Negotiable — Short Form</h1><div class="kv" style="margin-top:8px"><b>LOAD NO:</b><span>${esc(d.load||'')}</span></div></div>
+     <div class="kv"><b>DATE:</b><span>${esc(d.date?new Date(d.date+'T12:00').toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'}):'')}</span><b>BOL NO:</b><span>${esc(d.bol||'')}</span><b>CARRIER:</b><span>${esc(d.carrier||'')}</span></div></div>
+    <table class="bx"><tr><td style="width:50%"><span class="lbl">DELIVER TO:</span><span class="val">${L(d.to)}</span></td><td><span class="lbl">FROM:</span><span class="val">${L(d.from)}</span></td></tr>
+     <tr><td><span class="lbl">ROUTE:</span><span class="val">${esc(d.route||'')}</span></td><td><span class="lbl">VEHICLE #:</span><span class="val">${esc(d.veh||'')}</span></td></tr></table>
+    <table class="bx items" style="border-top:0"><tr><th style="width:15%"><span class="lbl">No. of Ship Units</span></th><th><span class="lbl">Description of Items</span></th><th style="width:18%"><span class="lbl">Order No.</span></th><th style="width:16%"><span class="lbl">Weight (lb)</span></th></tr>
+     <tr><td class="val">${esc(d.units??'')}</td><td class="val">${d.cls?'Freight Class '+esc(d.cls)+'\n':''}${esc(d.desc||'')}<div style="margin-top:2.6in;font-size:13pt;font-weight:800">SEAL # ${esc(d.seal||'____________')}</div></td><td class="val">${esc(d.order||'')}</td><td class="val">${num(d.w)}</td></tr></table>
+    <table class="bx" style="border-top:0"><tr><td style="width:50%"><span class="lbl">SPECIAL INSTRUCTIONS:</span><span class="val">${esc(d.instr||'')}</span></td><td><span class="lbl">BILL FREIGHT CHARGES TO:</span><span class="val">${L(d.bill)}</span></td></tr></table>
+    <table class="bx" style="border-top:0"><tr><td style="width:38%" class="fine">Note: Where the rate is dependent on value, shippers are required to state specifically in writing the agreed or declared value of the property. The agreed or declared value of the property is hereby specifically stated by the shipper to be not exceeding<br><br>$ ____________ per ____________</td>
+     <td class="fine">Subject to Section 7 of the conditions, if this shipment is to be delivered to the consignee without recourse on the consignor, the consignor shall sign the following statement: The carrier shall not make delivery of this shipment without payment of freight and all other lawful charges.<br><br><br>______________________________<br>(Signature of Consignor)</td>
+     <td style="width:20%"><span class="lbl">FREIGHT CHARGES</span><span class="val">${esc(String(d.terms||'').toUpperCase())}</span></td></tr></table>
+    <p class="fine" style="margin:6px 0">Received, subject to the classifications and lawfully filed tariffs in effect on the date of the issue of this Bill of Lading, the property described above in apparent good order, except as noted (contents and condition of contents of packages unknown), marked, consigned, and destined as indicated above, which said carrier (the word carrier being understood throughout this contract as meaning any person or corporation in possession of the property under the contract) agrees to carry to its usual place of delivery at said destination, if on its route, otherwise to deliver to another carrier on the route to said destination. It is mutually agreed as to each carrier of all or any of said property over all or any portion of said route to destination, and as to each party at any time interested in all or any of said property, that every service to be performed hereunder shall be subject to all the bill of lading terms and conditions in the governing classification on the date of shipment. Shipper hereby certifies that he is familiar with all the bill of lading terms and conditions in the governing classification and the said terms and conditions are hereby agreed to by the shipper and accepted for himself and his assigns.</p>
+    <table class="bx sig"><tr><td style="width:55%"><span class="lbl">SHIPPER:</span><span class="val">${esc((d.from||[])[0]||'')}</span></td><td><span class="lbl">CARRIER:</span><span class="val">${esc(d.carrier||'')}</span></td></tr>
+     <tr><td><span class="lbl">SIGNATURE:</span></td><td><span class="lbl">SIGNATURE:</span></td></tr>
+     <tr><td><span class="lbl">PERMANENT ADDRESS:</span><span class="val" style="font-size:9.5pt">${esc((d.from||[]).slice(1).join(', '))}</span></td><td><span class="lbl">DATE:</span></td></tr></table>`;
+  }else{
+    const it=Array.isArray(d.it)?d.it:[];const q=it.reduce((a,r)=>a+(+r[1]||0),0),w=it.reduce((a,r)=>a+(+r[2]||0),0);
+    tag.innerHTML=`<div class="bolhead"><div><div class="val" style="font-size:12pt">${L(d.from)}</div></div><div style="text-align:right"><h1 style="font-size:20pt">SHIPPING LIST</h1><div class="kv" style="justify-content:end;margin-top:6px"><b>BOL NO:</b><span>${esc(d.bol||'')}</span><b>DATE:</b><span>${esc(d.date?new Date(d.date+'T12:00').toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'}):'')}</span>${d.load?`<b>LOAD NO:</b><span>${esc(d.load)}</span>`:''}${d.order?`<b>ORDER NO:</b><span>${esc(d.order)}</span>`:''}</div></div></div>
+     <table class="bx" style="margin-bottom:10px"><tr><td style="width:50%"><span class="lbl">DELIVER TO:</span><span class="val">${L(d.to)}</span></td><td><span class="lbl">CARRIER / VEHICLE / SEAL:</span><span class="val">${esc([d.carrier,d.veh,d.seal?'Seal '+d.seal:''].filter(Boolean).join('\n'))}</span></td></tr></table>
+     <table class="bx plist"><thead><tr><th class="r" style="width:7%">#</th><th>Tag ID</th><th>Size</th><th class="r">Sheets / rolls</th><th class="r">Gross lb</th></tr></thead>
+      <tbody>${it.map((r,i)=>`<tr><td class="r">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[3]||'')}</td><td class="r">${r[1]?num(r[1]):''}</td><td class="r">${num(r[2])}</td></tr>`).join('')}
+      <tr class="tot"><td></td><td>${it.length} units</td><td></td><td class="r">${q?num(q):''}</td><td class="r">${num(w)}</td></tr></tbody></table>
+     <p style="margin-top:28px;display:flex;gap:40px"><span>Loaded by ______________________</span><span>Received by ______________________</span></p>`;
+  }
+  const go=()=>{try{window.print()}catch(e){}};
+  document.getElementById('again').addEventListener('click',go);
+  addEventListener('afterprint',()=>{document.getElementById('msg').textContent='Done. You can close this tab (⌘W).'});
+  addEventListener('load',()=>setTimeout(go,350));
+}else{
 const K={skid:'SKID',roll:'ROLL',left:'LEFTOVER ROLL',in:'INCOMING ROLL'};
 const kind=K[d.k]||'TAG';
 const when=d.at?new Date(+d.at):new Date();
@@ -53,7 +104,7 @@ if(Array.isArray(d.src)&&d.src.length)add(d.k==='left'?'Came off job':'Made from
 if(d.note)add('Note',d.note,'full');
 const qc=d.qc&&d.qc!=='OK'?`<div class="qc">${esc(String(d.qc).toUpperCase())}</div>`:'';
 document.getElementById('tag').innerHTML=`
- <div class="head"><div class="co">BRC<small>Boldon Recycling &amp; Converting · Cannon Falls, MN</small></div>
+ <div class="head"><div class="co">${d.blind?`<span style="font-size:20pt">${esc(d.shipto||'')}</span>`:'BRC<small>Boldon Recycling &amp; Converting · Cannon Falls, MN</small>'}</div>
   <div class="kind">${kind}${d.n?' '+esc(d.n):''}<small>${esc(d.id||'')}</small></div></div>
  <div class="mid"><div><div class="wlbl">${d.k==='left'?'Leftover weight':'Gross weight'}</div><div class="weight">${num(d.w)} lb</div><div class="cust">${esc(d.cust||'')}</div>${qc}</div>
   <div><div class="qr" id="qr"></div><div class="qrid">${esc(d.id||'')}</div></div></div>
@@ -65,5 +116,6 @@ const go=()=>{try{window.print()}catch(e){}};
 document.getElementById('again').addEventListener('click',go);
 addEventListener('afterprint',()=>{document.getElementById('msg').textContent='Done. You can close this tab (⌘W).'});
 addEventListener('load',()=>setTimeout(go,350));
+}
 }
 </script></body></html>
