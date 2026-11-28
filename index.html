@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRC Tag</title>
+<meta name="robots" content="noindex">
+<style>
+@page{size:letter landscape;margin:0.4in}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e6e6e2;color:#000;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.bar{display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;font-size:15px}
+.bar button{font:inherit;font-weight:700;padding:10px 20px;border:2px solid #000;background:#ffe600;border-radius:4px;cursor:pointer}
+.tag{width:10.2in;height:7.7in;margin:0 auto 24px;background:#fff;padding:.35in .4in;display:grid;grid-template-rows:auto auto 1fr auto;gap:.18in;border:1px solid #bbb}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #000;padding-bottom:.1in}
+.co{font-size:14pt;font-weight:700;line-height:1.2}.co small{display:block;font-weight:400;font-size:11pt}
+.kind{text-align:right;font-size:30pt;font-weight:800;line-height:1}.kind small{display:block;font-size:13pt;font-weight:600;margin-top:4px}
+.mid{display:grid;grid-template-columns:1fr auto;gap:.3in;align-items:center}
+.wlbl{font-size:13pt;font-weight:700;text-transform:none}
+.weight{font-size:48pt;font-weight:800;line-height:1;white-space:nowrap}
+.cust{font-size:24pt;font-weight:700;line-height:1.1;margin-top:.08in}
+.qr{width:1.9in;height:1.9in;display:grid;place-items:center}.qr img,.qr canvas{width:1.9in!important;height:1.9in!important}
+.qrid{text-align:center;font:600 11pt ui-monospace,Menlo,monospace;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #000;border-left:2px solid #000;align-content:start}
+.grid div{border-right:2px solid #000;border-bottom:2px solid #000;padding:.07in .1in;min-height:.72in}
+.grid dt{font-size:10pt;font-weight:600}.grid dd{margin:2px 0 0;font-size:17pt;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.grid .wide{grid-column:span 2}.grid .full{grid-column:1/-1}
+.qc{border:5px solid #000;padding:.06in .15in;font-size:30pt;font-weight:800;text-align:center}
+.foot{display:flex;justify-content:space-between;font-size:11pt}
+.test{position:absolute;inset:0;display:grid;place-items:center;font-size:120pt;font-weight:800;color:rgba(0,0,0,.08);pointer-events:none;transform:rotate(-18deg)}
+.wrap{position:relative}
+@media print{html,body{background:#fff}.bar{display:none}.tag{margin:0;border:0;padding:0;width:auto;height:7.6in}}
+</style></head><body>
+<div class="bar"><span id="msg">Printing…</span><button id="again" type="button">Print again</button></div>
+<div class="wrap"><div class="tag" id="tag"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:1});
+let d=null,test=false;
+try{if(location.hash.length>1)d=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){d=null}
+if(!d||typeof d!=='object'){test=true;d={k:'skid',n:7,id:'6481-S7',job:'6481',cust:'Sample customer',po:'6481',grade:'16pt SBS poly, matte back',size:'21 x 41',w:1100,q:2700,mach:'Sheeter 1',op:'Operator',src:['R-01','R-02'],at:Date.now()}}
+const K={skid:'SKID',roll:'ROLL',left:'LEFTOVER ROLL',in:'INCOMING ROLL'};
+const kind=K[d.k]||'TAG';
+const when=d.at?new Date(+d.at):new Date();
+const dt=when.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+when.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const cells=[];
+const add=(l,v,c)=>{if(v!==undefined&&v!==null&&v!==''&&v!==0)cells.push(`<div class="${c||''}"><dt>${l}</dt><dd>${esc(v)}</dd></div>`)};
+add('Job #',d.job);add('Customer PO',d.po);add('Grade',d.grade,'wide');
+add('Size',d.size);
+if(d.k==='skid')add('Sheets',d.q?num(d.q):'');else if(d.k==='roll')add('Rolls',d.q&&d.q!=1?num(d.q):'');
+add('OD',d.od?num(d.od)+' in':'');add('Diameter',d.dia?num(d.dia)+' in':'');add('Splices',d.sp?num(d.sp):'');add('Footage',d.ft?num(d.ft)+' ft':'');
+add('Machine',d.mach);add('Operator',d.op);add('Date',dt,'wide');
+if(Array.isArray(d.src)&&d.src.length)add(d.k==='left'?'Came off job':'Made from rolls',d.src.join(', '),'full');
+if(d.note)add('Note',d.note,'full');
+const qc=d.qc&&d.qc!=='OK'?`<div class="qc">${esc(String(d.qc).toUpperCase())}</div>`:'';
+document.getElementById('tag').innerHTML=`
+ <div class="head"><div class="co">BRC<small>Boldon Recycling &amp; Converting · Cannon Falls, MN</small></div>
+  <div class="kind">${kind}${d.n?' '+esc(d.n):''}<small>${esc(d.id||'')}</small></div></div>
+ <div class="mid"><div><div class="wlbl">${d.k==='left'?'Leftover weight':'Gross weight'}</div><div class="weight">${num(d.w)} lb</div><div class="cust">${esc(d.cust||'')}</div>${qc}</div>
+  <div><div class="qr" id="qr"></div><div class="qrid">${esc(d.id||'')}</div></div></div>
+ <div><dl class="grid" style="margin:0">${cells.join('')}</dl></div>
+ <div class="foot"><span>${test?'TEST TAG · sample data':''}</span><span>Printed ${esc(new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></div>
+ ${test?'<div class="test">TEST</div>':''}`;
+try{if(window.QRCode&&d.id)new QRCode(document.getElementById('qr'),{text:'BRC|'+String(d.id),width:400,height:400,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+const go=()=>{try{window.print()}catch(e){}};
+document.getElementById('again').addEventListener('click',go);
+addEventListener('afterprint',()=>{document.getElementById('msg').textContent='Done. You can close this tab (⌘W).'});
+addEventListener('load',()=>setTimeout(go,350));
+}
+</script></body></html>
