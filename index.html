@@ -114,7 +114,7 @@ document.getElementById('tag').innerHTML=`
  <div class="mid"><div><div class="wlbl">${d.k==='left'?'Leftover weight':'Gross weight'}</div><div class="weight">${num(d.w)} lb</div><div class="cust">${esc(d.cust||'')}</div>${qc}</div>
   <div><div class="qr" id="qr"></div><div class="qrid">${esc(d.id||'')}</div></div></div>
  <div><dl class="grid" style="margin:0">${cells.join('')}</dl></div>
- <div class="foot"><span>${test?'TEST TAG · sample data':''}</span><span>Printed ${esc(new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></div>
+ <div class="foot"><span>${test?'TEST TAG · sample data':''}</span><span></span></div>
  ${test?'<div class="test">TEST</div>':''}`;
 try{if(window.QRCode&&d.id)new QRCode(document.getElementById('qr'),{text:'BRC|'+String(d.id),width:400,height:400,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
 const go=()=>{try{window.print()}catch(e){}};
