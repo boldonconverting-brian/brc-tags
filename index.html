@@ -26,11 +26,13 @@ html,body{margin:0;background:#e6e6e2;color:#000;font-family:"Helvetica Neue",He
 .foot{display:flex;justify-content:space-between;font-size:11pt}
 .test{position:absolute;inset:0;display:grid;place-items:center;font-size:120pt;font-weight:800;color:rgba(0,0,0,.08);pointer-events:none;transform:rotate(-18deg)}
 .wrap{position:relative}
-@media print{html,body{background:#fff;margin:0}.bar{display:none}
- .rot .tag{margin:0;border:0;padding:.15in .2in;width:10in;height:7.4in;overflow:hidden}}
+@media print{html,body{background:#fff;margin:0;padding:0;height:auto}.bar{display:none}
+ .rot{position:relative;width:9.4in;height:6.95in;overflow:hidden;break-inside:avoid;page-break-after:avoid}
+ .rot .weight{font-size:51pt}
+ .rot .tag{position:absolute;top:0;left:0;margin:0;border:0;padding:.15in .2in;width:10in;height:7.4in;overflow:hidden;transform-origin:top left;transform:scale(.94)}}
 @media print and (orientation:portrait){
- .rot{position:relative;width:7.4in;height:10in;overflow:hidden}
- .rot .tag{position:absolute;top:0;left:7.4in;transform-origin:top left;transform:rotate(90deg)}}
+ .rot{width:6.95in;height:9.4in}
+ .rot .tag{left:6.95in;transform:rotate(90deg) scale(.94)}}
 
 /* BOL + shipping list (portrait) */
 .doc{width:8in;min-height:10.3in;margin:0 auto 24px;background:#fff;padding:.4in;border:1px solid #bbb;font-size:10.5pt;color:#000}
