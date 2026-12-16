@@ -85,12 +85,12 @@ if(d.k==='bol'||d.k==='plist'){
      <tr><td><span class="lbl">SIGNATURE:</span></td><td><span class="lbl">SIGNATURE:</span></td></tr>
      <tr><td><span class="lbl">PERMANENT ADDRESS:</span><span class="val" style="font-size:9.5pt">${esc((d.from||[]).slice(1).join(', '))}</span></td><td><span class="lbl">DATE:</span></td></tr></table>`;
   }else{
-    const it=Array.isArray(d.it)?d.it:[];const q=it.reduce((a,r)=>a+(+r[1]||0),0),w=it.reduce((a,r)=>a+(+r[2]||0),0);
+    const it=Array.isArray(d.it)?d.it:[];const q=it.reduce((a,r)=>a+(+r[1]||0),0),w=it.reduce((a,r)=>a+(+r[2]||0),0),hasNet=it.some(r=>r[4]!==''&&r[4]!=null),nw=it.reduce((a,r)=>a+(+r[4]||0),0),hasPo=it.some(r=>r[5]);
     tag.innerHTML=`<div class="bolhead"><div><div class="val" style="font-size:12pt">${L(d.from)}</div></div><div style="text-align:right"><h1 style="font-size:20pt">SHIPPING LIST</h1><div class="kv" style="justify-content:end;margin-top:6px"><b>BOL NO:</b><span>${esc(d.bol||'')}</span><b>DATE:</b><span>${esc(d.date?new Date(d.date+'T12:00').toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'}):'')}</span>${d.load?`<b>LOAD NO:</b><span>${esc(d.load)}</span>`:''}${d.order?`<b>ORDER NO:</b><span>${esc(d.order)}</span>`:''}</div></div></div>
      <table class="bx" style="margin-bottom:10px"><tr><td style="width:50%"><span class="lbl">DELIVER TO:</span><span class="val">${L(d.to)}</span></td><td><span class="lbl">CARRIER / VEHICLE / SEAL:</span><span class="val">${esc([d.carrier,d.veh,d.seal?'Seal '+d.seal:''].filter(Boolean).join('\n'))}</span></td></tr></table>
-     <table class="bx plist"><thead><tr><th class="r" style="width:7%">#</th><th>Tag ID</th><th>Size</th><th class="r">Sheets / rolls</th><th class="r">Gross lb</th></tr></thead>
-      <tbody>${it.map((r,i)=>`<tr><td class="r">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[3]||'')}</td><td class="r">${r[1]?num(r[1]):''}</td><td class="r">${num(r[2])}</td></tr>`).join('')}
-      <tr class="tot"><td></td><td>${it.length} units</td><td></td><td class="r">${q?num(q):''}</td><td class="r">${num(w)}</td></tr></tbody></table>
+     <table class="bx plist"><thead><tr><th class="r" style="width:6%">#</th><th>Tag ID</th>${hasPo?'<th>Customer PO</th>':''}<th>Size</th><th class="r">Sheets / rolls</th><th class="r">Gross lb</th>${hasNet?'<th class="r">Net lb</th>':''}</tr></thead>
+      <tbody>${it.map((r,i)=>`<tr><td class="r">${i+1}</td><td>${esc(r[0])}</td>${hasPo?`<td>${esc(r[5]||'')}</td>`:''}<td>${esc(r[3]||'')}</td><td class="r">${r[1]?num(r[1]):''}</td><td class="r">${num(r[2])}</td>${hasNet?`<td class="r">${r[4]!==''&&r[4]!=null?num(r[4]):''}</td>`:''}</tr>`).join('')}
+      <tr class="tot"><td></td><td>${it.length} units</td>${hasPo?'<td></td>':''}<td></td><td class="r">${q?num(q):''}</td><td class="r">${num(w)}</td>${hasNet?`<td class="r">${num(nw)}</td>`:''}</tr></tbody></table>
      <p style="margin-top:28px;display:flex;gap:40px"><span>Loaded by ______________________</span><span>Received by ______________________</span></p>`;
   }
   const go=()=>{try{window.print()}catch(e){}};
